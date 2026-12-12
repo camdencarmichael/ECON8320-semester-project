@@ -2,3 +2,5 @@ requests
 pandas>=2.2
 lxml
 tzdata
+plotly
+streamlit>=1.51
