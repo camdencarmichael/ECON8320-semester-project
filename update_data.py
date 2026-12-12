@@ -16,7 +16,7 @@ release_file = folder / "last_release.txt"
 #GitHub will have the API key
 api_key = os.environ["BLS_API_KEY"]
 
-#same variables as Part 1
+#get variables
 series_dict = {
     "CES0000000001": "nonfarm_employment",
     "LNS14000000": "unemployment_rate",
