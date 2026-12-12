@@ -5,6 +5,7 @@
 #importing everything
 import requests
 import pandas as pd
+import plotly.express as px
 
 
 ## API url and Key for BLS api V2
@@ -69,8 +70,195 @@ for series in results:
     column.name = series_dict[series["seriesID"]]
     columns.append(column)
 
+# Cleaning the data
 #combing the series
 df = pd.concat(columns, axis=1).sort_index()
 df.index.name = "date"
 
-df.tail()
+#identify missing observations without replacing them
+print(df.isna().sum())
+
+#check for duplicate months
+print(df.index.duplicated().sum())
+
+#sort observations from oldest to newest
+df = df.sort_index()
+
+#create a complete monthly calendar
+#this leaves any missing months blank rather than skipping them
+monthly_dates = pd.date_range(
+    start=df.index.min(),
+    end=df.index.max(),
+    freq="MS"
+)
+
+df = df.reindex(monthly_dates)
+df.index.name = "date"
+
+#calculate monthly payroll job gains or losses
+df["nonfarm_monthly_change"] = df["nonfarm_employment"].diff()
+
+#calculate the monthly change in unemployment
+#  the result is in percentage points
+df["unemployment_change_pp"] = df["unemployment_rate"].diff()
+
+#compare unemployment across different education groups
+#positive values mean the high-school group's rate is higher
+df["education_gap_pp"] = (
+    df["unemployment_high_school"]
+    - df["unemployment_bachelors"]
+)
+
+# some prelim charts
+
+chart_data = df.reset_index()
+
+#1 nonfarm employment overtime
+employment_fig = px.line(
+    chart_data,
+    x = "date",
+    y = "nonfarm_employment",
+    title = "U.S. Nonfarm Employment",
+    labels = {
+        "date": "Month",
+        "nonfarm_employment": "Jobs (thousands)",
+    }
+)
+employment_fig.show()
+
+employment_change_fig = px.bar(
+    chart_data,
+    x = "date",
+    y = "nonfarm_monthly_change",
+    title = "Monthly Change in Nonfarm Payroll Employment",
+    labels = {
+        "date": "Month",
+        "nonfarm_monthly_change": "Job change (thousands)",
+    }
+)
+
+employment_change_fig.show()
+
+
+
+unemployment_fig = px.line(
+   chart_data,
+   x = "date",
+   y = ["unemployment_rate", "u6_rate"],
+   title = "Unemployment and People who are Underemployed",
+   labels = {
+    "date": "Month",
+    "value": "Percent",
+    "variable": "Measure"
+   } 
+)
+
+# better names
+line_names = {
+    "unemployment_rate": "Unemployment rate",
+    "u6_rate": "Underemployed rate"
+}
+
+for line in unemployment_fig.data:
+    new_name = line_names[line.name]
+    line.update(
+        name=new_name,
+        hovertemplate=(
+            "Month: %{x|%B %Y}<br>"
+            + new_name
+            + ": %{y:.1f}%<extra></extra>"
+        ),
+        connectgaps=False
+    )
+
+## leaving the gaps from the BLS data 
+unemployment_fig.update_traces(connectgaps=False)
+unemployment_fig.show()
+
+#employment across five industries
+industry_columns = [
+    "manufacturing",
+    "construction",
+    "leisure_hospitality",
+    "health_care",
+    "government"
+]
+
+# making a separate table with betters names
+industry_data = chart_data[
+    ["date"] + industry_columns
+].rename(
+    columns={
+        "manufacturing": "Manufacturing",
+        "construction": "Construction",
+        "leisure_hospitality": "Leisure and hospitality",
+        "health_care": "Healthcare",
+        "government": "Government"
+    }
+)
+
+#use names that actually exist in the renamed table
+industry_names = industry_data.columns.drop("date").tolist()
+
+industry_fig = px.line(
+    industry_data,
+    x="date",
+    y=industry_names,
+    title="Payroll Employment Across Industries",
+    labels={
+        "date": "Month",
+        "value": "Payroll jobs (thousands)",
+        "variable": "Industry"
+    }
+)
+
+industry_fig.update_traces(connectgaps=False)
+industry_fig.show()
+
+
+## People working part time for economic reasons
+part_time_fig = px.line(
+    chart_data,
+    x="date",
+    y="part_time_economic",
+    title="People Working Part Time for Economic Reasons",
+    labels={
+        "date": "Month",
+        "part_time_economic": "People (thousands)"
+    }
+)
+
+part_time_fig.update_traces(connectgaps=False)
+part_time_fig.show()
+
+
+##unemployment rates by education
+education_data = chart_data[
+    [
+        "date",
+        "unemployment_high_school",
+        "unemployment_bachelors"
+    ]
+].rename(
+    columns={
+        "unemployment_high_school": "High school graduate, no college",
+        "unemployment_bachelors": "Bachelor's degree or higher"
+    }
+)
+
+education_names = education_data.columns.drop("date").tolist()
+
+education_fig = px.line(
+    education_data,
+    x="date",
+    y=education_names,
+    title="Unemployment by Education",
+    labels={
+        "date": "Month",
+        "value": "Unemployment rate (%)",
+        "variable": "Education"
+    }
+)
+
+education_fig.update_traces(connectgaps=False)
+education_fig.show()
