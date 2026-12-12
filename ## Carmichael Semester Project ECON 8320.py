@@ -6,6 +6,7 @@
 import requests
 import pandas as pd
 import plotly.express as px
+from pathlib import Path
 
 
 ## API url and Key for BLS api V2
@@ -262,3 +263,11 @@ education_fig = px.line(
 
 education_fig.update_traces(connectgaps=False)
 education_fig.show()
+
+## saving things to csv
+output_file = Path.cwd() / "labor_data.csv"
+df.to_csv(
+    output_file,
+    index=True,
+    index_label="date"
+)
