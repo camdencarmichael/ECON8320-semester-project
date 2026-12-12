@@ -265,9 +265,5 @@ education_fig.update_traces(connectgaps=False)
 education_fig.show()
 
 ## saving things to csv
-output_file = Path.cwd() / "labor_data.csv"
-df.to_csv(
-    output_file,
-    index=True,
-    index_label="date"
-)
+save_location = Path.home() / "Downloads" / "labor_data.csv"
+df.to_csv(save_location, index=True, index_label="date")
