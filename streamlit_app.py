@@ -1,0 +1,259 @@
+## steamlit code
+
+## importing schtuff
+
+from pathlib import Path
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+#layout
+st.set_page_config(
+    page_title="U.S. Labor Market Dashboard",
+    layout="wide"
+)
+
+#text displayed at the top of the cool ass dashboard
+st.title("U.S. Labor Market Dashboard")
+
+st.write(
+    "Explore changes in employment, unemployment, "
+    "and workers' experiences across the U.S. labor market."
+)
+
+#get the data 
+folder = Path(__file__).resolve().parent
+data_file = folder / "labor_data.csv"
+
+#read the CSV and turn date back into a date index
+df = pd.read_csv(
+    data_file,
+    index_col="date",
+    parse_dates=["date"]
+)
+#create a complete monthly calendar
+monthly_dates = pd.date_range(
+    start=df.index.min(),
+    end=df.index.max(),
+    freq="MS"
+)
+
+#missing observations remain missing
+df = df.reindex(monthly_dates)
+df.index.name = "date"
+
+#calculate changes BEFORE filtering the date range
+df["nonfarm_monthly_change"] = df["nonfarm_employment"].diff()
+
+df["unemployment_change_pp"] = df["unemployment_rate"].diff()
+
+df["education_gap_pp"] = (
+    df["unemployment_high_school"]
+    - df["unemployment_bachelors"]
+)
+
+
+#make readable month labels for the slider
+month_options = df.index.strftime("%Y-%m").tolist()
+
+#the sidebar
+start_month, end_month = st.sidebar.select_slider(
+    "Choose a month range",
+    options=month_options,
+    value=(month_options[0], month_options[-1])
+)
+
+#keep observations within the selected range
+filtered_df = df.loc[start_month:end_month].copy()
+
+#make date a regular column for Plotly
+chart_data = filtered_df.reset_index()
+
+st.write(f"Showing **{start_month} through {end_month}**.")
+
+#if the selected period contains gaps, explain them
+original_columns = [
+    "nonfarm_employment",
+    "unemployment_rate",
+    "u6_rate",
+    "part_time_economic",
+    "unemployment_high_school",
+    "unemployment_bachelors",
+    "manufacturing",
+    "construction",
+    "leisure_hospitality",
+    "health_care",
+    "government"
+]
+
+if filtered_df[original_columns].isna().any().any():
+    st.info(
+        "Some BLS observations are unavailable. "
+        "Missing values remain blank and appear as chart gaps."
+    )
+
+## Chart Labels 
+readable_names = {
+    "nonfarm_employment": "Nonfarm payroll employment",
+    "unemployment_rate": "Unemployment rate (U-3)",
+    "u6_rate": "Broader labor underutilization (U-6)",
+    "part_time_economic": "Part time for economic reasons",
+    "unemployment_high_school": "High school graduate, no college",
+    "unemployment_bachelors": "Bachelor's degree or higher",
+    "manufacturing": "Manufacturing",
+    "construction": "Construction",
+    "leisure_hospitality": "Leisure and hospitality",
+    "health_care": "Health care",
+    "government": "Government"
+}
+## LINE CHART FUNCTION
+def show_line_chart(data, columns, title, units):
+
+    #date
+    plot_data = data[["date"] + columns].copy()
+
+    #rename the selected variables for readable legends
+    plot_data = plot_data.rename(columns=readable_names)
+    #column names
+    y_names = plot_data.columns.drop("date").tolist()
+    #create the Plotly figure
+    fig = px.line(
+        plot_data,
+        x="date",
+        y=y_names,
+        title=title,
+        labels={
+            "date": "Month",
+            "value": units,
+            "variable": "Measure"
+        }
+    )
+
+    #do not draw a line across missing observations
+    fig.update_traces(connectgaps=False)
+
+    #display the figure inside the Streamlit page
+    st.plotly_chart(fig, width="stretch")
+
+## COOL asss dashboard tabs
+national_tab, industry_tab, workers_tab = st.tabs(
+    [
+        "National overview",
+        "Industry comparisons",
+        "Workers and education"
+    ]
+)
+
+## within the national tab 
+
+with national_tab:
+
+    show_line_chart(
+        chart_data,
+        ["nonfarm_employment"],
+        "U.S. Nonfarm Payroll Employment",
+        "Payroll jobs (thousands)"
+    )
+    change_fig = px.bar(
+        chart_data,
+        x="date",
+        y="nonfarm_monthly_change",
+        title="Monthly Change in Nonfarm Payroll Employment",
+        labels={
+            "date": "Month",
+            "nonfarm_monthly_change": "Job change (thousands)"
+        }
+    )
+
+    st.plotly_chart(change_fig, width="stretch")
+
+    show_line_chart(
+        chart_data,
+        ["unemployment_rate", "u6_rate"],
+        "Unemployment and Labor Underemployment",
+        "Percent"
+    )
+
+    st.caption(
+        "U-6 includes unemployed people and people working part time for economic reasons. "
+    )
+
+# In the industry tab
+with industry_tab:
+
+    industry_columns = [
+        "manufacturing",
+        "construction",
+        "leisure_hospitality",
+        "health_care",
+        "government"
+    ]
+
+    #allow users to choose which industries to display
+    #the returned list contains the original column names
+    selected_industries = st.multiselect(
+        "Choose industries to compare",
+        options=industry_columns,
+        default=industry_columns,
+        format_func=lambda name: readable_names[name]
+    )
+
+    #Plotly needs at least one selected variable
+    if selected_industries:
+        show_line_chart(
+            chart_data,
+            selected_industries,
+            "Employment Across Selected Industries",
+            "Payroll jobs (thousands)"
+        )
+
+    else:
+        st.info("Select at least one industry to display a chart.")
+
+    st.caption(
+        "This chart compares employment levels. "
+    )
+
+### workers and education tab
+with workers_tab:
+
+    show_line_chart(
+        chart_data,
+        ["part_time_economic"],
+        "People Working Part Time for Economic Reasons",
+        "People (thousands)"
+    )
+
+    st.caption(
+        "People who want and are available for full-time work "
+        "but worked part time for economic reasons."
+    )
+
+    show_line_chart(
+        chart_data,
+        [
+            "unemployment_high_school",
+            "unemployment_bachelors"
+        ],
+        "Unemployment by Education: Adults Age 25 and Older",
+        "Unemployment rate (%)"
+    )
+
+    st.caption(
+        "These education groups cover adults age 25 and older. "
+    )
+
+
+## downloading da data
+with st.expander("View the selected data"):
+    st.dataframe(chart_data, hide_index=True)
+
+#convert the selected data to CSV text for a download
+download_data = chart_data.to_csv(index=False).encode("utf-8")
+
+st.download_button(
+    label="Download selected data",
+    data=download_data,
+    file_name="selected_labor_data.csv",
+    mime="text/csv"
+)
