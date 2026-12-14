@@ -219,12 +219,20 @@ with national_tab:
     change_fig = px.bar(
         chart_data,
         x="date",
-        y="nonfarm_monthly_change",
+        y="nonfarm_change_millions",
         title="Monthly Change in Nonfarm Payroll Employment",
         labels={
             "date": "Month",
-            "nonfarm_monthly_change": "Job change (Millions)"
+            "nonfarm_change_millions": "Job change (Millions)"
         }
+    )
+    change_fig.update_traces(
+        marker_color=bar_colors,
+        hovertemplate=(
+            "Month: %{x|%B %Y}<br>"
+            "Job change: %{y:,.3f} million"
+            "<extra></extra>"
+        )
     )
 
     st.plotly_chart(change_fig, width="stretch")
