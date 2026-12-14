@@ -106,6 +106,23 @@ readable_names = {
     "health_care": "Health care",
     "government": "Government"
 }
+
+# Chart Colors
+
+chart_colors = {
+    "Nonfarm payroll employment": "#00269A",
+    "Unemployment rate (U-3)": "#0082CA",
+    "Broader labor underutilization (U-6)": "#D50057",
+    "Part time for economic reasons": "#00A887",
+    "High school graduate, no college": "#FF5100",
+    "Bachelor's degree or higher": "#4D008C",
+    "Manufacturing": "#00269A",
+    "Construction": "#FF5100",
+    "Leisure and hospitality": "#4D008C",
+    "Health care": "#00A887",
+    "Government": "#D50057"
+}
+
 ## LINE CHART FUNCTION
 def show_line_chart(data, columns, title, units):
 
@@ -122,11 +139,20 @@ def show_line_chart(data, columns, title, units):
         x="date",
         y=y_names,
         title=title,
+        color_discrete_map = chart_colors,
         labels={
             "date": "Month",
             "value": units,
             "variable": "Measure"
         }
+    )
+
+    ## thicker lines 
+    fig.update_traces(
+        line=dict(width=3),
+        mode="lines+markers",
+        marker=dict(size=5),
+        connectgaps=False
     )
 
     #do not draw a line across missing observations
@@ -148,12 +174,30 @@ national_tab, industry_tab, workers_tab = st.tabs(
 
 with national_tab:
 
+# making nums millions
+    chart_data["nonfarm_change_millions"] = (
+        chart_data["nonfarm_monthly_change"] / 1000
+    )
+
     show_line_chart(
         chart_data,
         ["nonfarm_employment"],
         "U.S. Nonfarm Payroll Employment",
-        "Payroll jobs (thousands)"
+        "Payroll jobs (Millions)"
     )
+## cool colors 
+    bar_colors = []
+
+    for value in chart_data["nonfarm_monthly_change"]:
+        if pd.isna(value):
+            bar_colors.append("#0082CA")
+        elif value > 0:
+            bar_colors.append("#00A887")
+        elif value < 0:
+            bar_colors.append("#D50057")
+        else:
+            bar_colors.append("#FFC600")
+
     change_fig = px.bar(
         chart_data,
         x="date",
@@ -161,7 +205,7 @@ with national_tab:
         title="Monthly Change in Nonfarm Payroll Employment",
         labels={
             "date": "Month",
-            "nonfarm_monthly_change": "Job change (thousands)"
+            "nonfarm_monthly_change": "Job change (Millions)"
         }
     )
 
