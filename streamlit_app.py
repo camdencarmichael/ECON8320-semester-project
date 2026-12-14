@@ -304,7 +304,7 @@ with industry_tab:
         data=full_data_csv,
         file_name="full_labor_market_data.csv",
         mime="text/csv",
-        key="download_national"
+        key="download_industry"
     )
 
 ### workers and education tab
@@ -347,7 +347,7 @@ with workers_tab:
         data=full_data_csv,
         file_name="full_labor_market_data.csv",
         mime="text/csv",
-        key="download_national"
+        key="download_workers"
     )
 
 
