@@ -183,6 +183,11 @@ national_tab, industry_tab, workers_tab = st.tabs(
     ]
 )
 
+full_data_csv = df.to_csv(
+    index=True,
+    index_label="date"
+).encode("utf-8")
+
 ## within the national tab 
 
 with national_tab:
@@ -234,6 +239,22 @@ with national_tab:
     st.caption(
         "U-6 includes unemployed people and people working part time for economic reasons. "
     )
+    # data download
+
+    st.divider()
+    st.subheader("Download the full dataset")
+    st.caption(
+        "Includes all available months and all 11 series"
+    )
+
+    st.download_button(
+        label="Download full data (CSV)",
+        data=full_data_csv,
+        file_name="full_labor_market_data.csv",
+        mime="text/csv",
+        key="download_national"
+    )
+
 
 # In the industry tab
 with industry_tab:
@@ -270,6 +291,21 @@ with industry_tab:
     st.caption(
         "This chart compares employment levels. "
     )
+    #data downlaod 
+
+    st.divider()
+    st.subheader("Download the full dataset")
+    st.caption(
+        "Includes all available months and all 11 series"
+    )
+
+    st.download_button(
+        label="Download full data (CSV)",
+        data=full_data_csv,
+        file_name="full_labor_market_data.csv",
+        mime="text/csv",
+        key="download_national"
+    )
 
 ### workers and education tab
 with workers_tab:
@@ -299,6 +335,20 @@ with workers_tab:
     st.caption(
         "These education groups cover adults age 25 and older. "
     )
+    #data download
+    st.divider()
+    st.subheader("Download the full dataset")
+    st.caption(
+        "Includes all available months and all 11 series"
+    )
+
+    st.download_button(
+        label="Download full data (CSV)",
+        data=full_data_csv,
+        file_name="full_labor_market_data.csv",
+        mime="text/csv",
+        key="download_national"
+    )
 
 
 ## downloading da data
@@ -313,4 +363,11 @@ st.download_button(
     data=download_data,
     file_name="selected_labor_data.csv",
     mime="text/csv"
+)
+
+
+st.divider()
+st.caption(
+    "Parts of this dashboard were developed with the assistance of AI, particularly debugging code."
+    "Data come from the US BLS"
 )
