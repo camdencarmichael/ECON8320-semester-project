@@ -27,6 +27,10 @@ st.write(
     "Data Science Final"
 )
 
+st.write(
+    "Made by Camden Carmichael"
+)
+
 #visually separating the introduction from the dashboard
 st.divider()
 
