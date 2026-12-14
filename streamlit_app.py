@@ -287,7 +287,6 @@ with industry_tab:
     ]
 
     #allow users to choose which industries to display
-    #the returned list contains the original column names
     selected_industries = st.multiselect(
         "Choose industries to compare",
         options=industry_columns,
@@ -298,10 +297,8 @@ with industry_tab:
     #Plotly needs at least one selected variable
     if selected_industries:
         #make a separate table for this chart
-        #keep the original data and downloads unchanged
         industry_chart_data = chart_data.copy()
 
-        #convert each selected industry from thousands to millions
         for industry in selected_industries:
             industry_chart_data[industry] = (
                 industry_chart_data[industry] / 1000
@@ -313,8 +310,7 @@ with industry_tab:
             "Employment Across Selected Industries",
             "Payroll jobs (millions)"
         )
-        
-
+    
     else:
         st.info("Select at least one industry to display a chart.")
 
@@ -360,8 +356,8 @@ with workers_tab:
     )
 
     show_line_chart(
-        chart_data,
-        ["part_time_chart_data"],
+        part_time_chart_data,
+        ["part_time_economic"],
         "People Working Part Time for Economic Reasons",
         "People (Millions)"
     )
