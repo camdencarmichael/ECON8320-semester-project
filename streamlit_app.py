@@ -313,9 +313,6 @@ with industry_tab:
             "Employment Across Selected Industries",
             "Payroll jobs (millions)"
         )
-
-    else:
-        st.info("Select at least one industry to display a chart.")
         
 
     else:
