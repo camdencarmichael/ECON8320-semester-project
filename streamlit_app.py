@@ -206,7 +206,7 @@ with national_tab:
 ## cool colors 
     bar_colors = []
 
-    for value in chart_data["nonfarm_monthly_change"]:
+    for value in chart_data["nonfarm_change_millions"]:
         if pd.isna(value):
             bar_colors.append("#0082CA")
         elif value > 0:
