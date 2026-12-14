@@ -199,7 +199,7 @@ with national_tab:
 
     show_line_chart(
         chart_data,
-        ["nonfarm_employment"],
+        ["nonfarm_change_millions"],
         "U.S. Nonfarm Payroll Employment",
         "Payroll jobs (Millions)"
     )
