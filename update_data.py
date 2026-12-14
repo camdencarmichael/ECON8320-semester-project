@@ -31,17 +31,14 @@ series_dict = {
     "CES9000000001": "government"
 }
 
-#checking the official release calendar
-calendar_url = "https://www.bls.gov/schedule/news_release/empsit.htm"
+# release calendar within the githiub repo
+calendar = folder / "release_calendar.csv"
 
-response = requests.get(calendar_url, timeout=60)
-response.raise_for_status()
+if not calendar_file.exists(): ## if for some reason it doesnt work or isnt in the folder 
+    raise FileNotFoundError("Upload release_calendar.csv beside update_data.py.")
 
-#read the release table into a DataFrame
-calendar = pd.read_html(
-    StringIO(response.text),
-    attrs={"class": "release-list"}
-)[0]
+calendar = pd.read_csv(calendar)
+
 
 #combine the release date and time
 calendar["release"] = pd.to_datetime(
@@ -51,9 +48,6 @@ calendar["release"] = pd.to_datetime(
 
 now = pd.Timestamp.now(tz="America/New_York")
 
-#stop if the calendar needs attention
-if calendar.empty or calendar["release"].max() <= now:
-    raise ValueError("The release calendar needs checking.")
 
 #find the latest release that has already occurred
 released = calendar[calendar["release"] <= now].sort_values("release")
