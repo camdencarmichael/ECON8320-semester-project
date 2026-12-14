@@ -21,6 +21,19 @@ st.write(
     "and workers' experiences across the U.S. labor market."
 )
 
+#intro 
+st.write(
+    "This dashboard was made for the ECON 8320- Tools for "
+    "Data Science Final"
+)
+
+st.write(
+    "Made by Camden Carmichael"
+)
+
+#visually separating the introduction from the dashboard
+st.divider()
+
 #get the data 
 folder = Path(__file__).resolve().parent
 data_file = folder / "labor_data.csv"

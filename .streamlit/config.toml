@@ -1,0 +1,17 @@
+## Theme file for the cool ass dashboard
+
+[theme]
+base = "light"
+
+#dark blue from the UNO wellness color pallette
+primaryColor = "#00269A"
+
+### good looking backgrounds
+backgroundColor = "#EFEAE3" #warm ivory
+secondaryBackgroundColor = "##E2E8F0" # Cool blue 
+
+# text colr 
+textColor = "#231F20"
+
+#Making it times new roman
+font = "times new roman"
