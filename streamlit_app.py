@@ -247,6 +247,17 @@ with national_tab:
     st.caption(
         "U-6 includes unemployed people and people working part time for economic reasons. "
     )
+    with st.expander("About this chart"):
+        st.write(
+            "Unemployment rate (U-3) measures the share of the "
+            "civilian labor force that is unemployed."
+        )
+
+        st.write(
+            "Broader labor underutilization (U-6) also includes "
+            "people marginally attached to the labor force and people "
+            "working part time for economic reasons."
+        )
     # data download
 
     st.divider()
@@ -262,18 +273,6 @@ with national_tab:
         mime="text/csv",
         key="download_national"
     )
-
-    with st.expander("About this chart"):
-        st.write(
-            "**Unemployment rate (U-3)** measures the share of the "
-            "civilian labor force that is unemployed."
-        )
-
-        st.write(
-            "Broader labor underutilization (U-6) also includes "
-            "people marginally attached to the labor force and people "
-            "working part time for economic reasons."
-        )
 
 
 # In the industry tab
