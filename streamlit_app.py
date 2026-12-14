@@ -255,6 +255,18 @@ with national_tab:
         key="download_national"
     )
 
+    with st.expander("About this chart"):
+        st.write(
+            "**Unemployment rate (U-3)** measures the share of the "
+            "civilian labor force that is unemployed."
+        )
+
+        st.write(
+            "Broader labor underutilization (U-6) also includes "
+            "people marginally attached to the labor force and people "
+            "working part time for economic reasons."
+        )
+
 
 # In the industry tab
 with industry_tab:
@@ -306,6 +318,15 @@ with industry_tab:
         mime="text/csv",
         key="download_industry"
     )
+    with st.expander("About this chart"):
+        st.write(
+            "Compare payroll employment across the selected industries. "
+        )
+
+        st.caption(
+            "These are employment levels, so larger industries generally "
+            "have higher lines."
+        )
 
 ### workers and education tab
 with workers_tab:
@@ -322,6 +343,14 @@ with workers_tab:
         "but worked part time for economic reasons."
     )
 
+    with st.expander("About part-time employment"):
+        st.write(
+            "This measure counts people who want and are available "
+            "for full-time work but worked part time for economic "
+            "reasons, such as reduced hours or difficulty finding "
+            "a full-time job."
+        )
+
     show_line_chart(
         chart_data,
         [
@@ -335,6 +364,14 @@ with workers_tab:
     st.caption(
         "These education groups cover adults age 25 and older. "
     )
+    with st.expander("About the education comparison"):
+        st.write(
+            "Compare unemployment rates for high school graduates "
+            "with no college and people with a bachelor's degree "
+            "or higher."
+        )
+
+
     #data download
     st.divider()
     st.subheader("Download the full dataset")
