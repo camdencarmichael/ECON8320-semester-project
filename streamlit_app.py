@@ -297,12 +297,26 @@ with industry_tab:
 
     #Plotly needs at least one selected variable
     if selected_industries:
+        #make a separate table for this chart
+        #keep the original data and downloads unchanged
+        industry_chart_data = chart_data.copy()
+
+        #convert each selected industry from thousands to millions
+        for industry in selected_industries:
+            industry_chart_data[industry] = (
+                industry_chart_data[industry] / 1000
+            )
+
         show_line_chart(
-            chart_data,
+            industry_chart_data,
             selected_industries,
             "Employment Across Selected Industries",
-            "Payroll jobs (thousands)"
+            "Payroll jobs (millions)"
         )
+
+    else:
+        st.info("Select at least one industry to display a chart.")
+        
 
     else:
         st.info("Select at least one industry to display a chart.")
@@ -350,7 +364,7 @@ with workers_tab:
 
     show_line_chart(
         chart_data,
-        ["part_time_economic"],
+        ["part_time_chart_data"],
         "People Working Part Time for Economic Reasons",
         "People (Millions)"
     )
