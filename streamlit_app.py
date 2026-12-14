@@ -310,6 +310,16 @@ with industry_tab:
     st.caption(
         "This chart compares employment levels. "
     )
+# caption
+    with st.expander("About this chart"):
+        st.write(
+            "Compare payroll employment across the selected industries. "
+        )
+
+        st.caption(
+            "These are employment levels, so larger industries generally "
+            "have higher lines."
+        )
     #data downlaod 
 
     st.divider()
@@ -325,24 +335,24 @@ with industry_tab:
         mime="text/csv",
         key="download_industry"
     )
-    with st.expander("About this chart"):
-        st.write(
-            "Compare payroll employment across the selected industries. "
-        )
 
-        st.caption(
-            "These are employment levels, so larger industries generally "
-            "have higher lines."
-        )
 
 ### workers and education tab
 with workers_tab:
+
+    #make a clean chart table
+    part_time_chart_data = chart_data.copy()
+
+    #convert thousands of people into millions!!!!
+    part_time_chart_data["part_time_economic"] = (
+        part_time_chart_data["part_time_economic"] / 1000
+    )
 
     show_line_chart(
         chart_data,
         ["part_time_economic"],
         "People Working Part Time for Economic Reasons",
-        "People (thousands)"
+        "People (Millions)"
     )
 
     st.caption(
@@ -373,7 +383,7 @@ with workers_tab:
     )
     with st.expander("About the education comparison"):
         st.write(
-            "Compare unemployment rates for high school graduates "
+            "This chart shows unemployment rates for high school graduates "
             "with no college and people with a bachelor's degree "
             "or higher."
         )
